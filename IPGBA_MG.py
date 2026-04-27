@@ -6,6 +6,7 @@ from scipy.optimize import differential_evolution
 
 from microgrids.components import Project, Microgrid, Battery, Photovoltaic, MainGrid
 import microgrids
+from visualization import plot_dispatch_profile, plot_monthly_energy_balance
 
 def load_data(project_root: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Load 8760-hour time-series data for PV, load, and electricity prices."""
@@ -73,7 +74,14 @@ def run_optimization() -> None:
     print(f"PV Spill Rate:        {op_stats.spilled_rate * 100:.2f} %")
     print(f"Net Present Cost:     {mg_costs.npc / 1e4:.2f} 万元")
     
-    # 2. Capacity Optimization
+    # 3. Visualization (可视化分析)
+    print("\n--- Generating Visualization Plots ---")
+    # 可视化夏季某三天(第4000小时起)的72小时连续运行情况
+    plot_dispatch_profile(base_mg, op_stats, start_hour=4000, duration=72)
+    # 可视化全年12个月的能量平衡结构
+    plot_monthly_energy_balance(base_mg, op_stats)
+    
+    # 4. Capacity Optimization (原先的第2步变成了第4步)
     print("\n--- Differential Evolution Optimization ---")
     bounds = [(0, 5000), (0, 5000)]
     start_time = time.time()

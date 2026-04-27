@@ -43,6 +43,14 @@ class OperationStats:
     grid_export_kw: np.ndarray = None
     "hourly grid export time series (kW)"
 
+    # Time-series for visualization
+    Psto_kw: np.ndarray = None
+    "hourly battery charge/discharge power (kW, >0 is discharge)"
+    SoC: np.ndarray = None
+    "hourly State of Charge (p.u. ∈ [0,1])"
+    Pspill_kw: np.ndarray = None
+    "hourly spilled power (kW)"
+
     # Energy storage (e.g. battery) statistics
     storage_cycles: float = 0.0
     "cycling of the energy storage (cycles/y)"
@@ -210,6 +218,9 @@ def sim_operation(mg: Microgrid) -> OperationStats:
     op_st = OperationStats()
     op_st.grid_import_kw = np.zeros(K)
     op_st.grid_export_kw = np.zeros(K)
+    op_st.Psto_kw = np.zeros(K)
+    op_st.SoC = np.zeros(K)
+    op_st.Pspill_kw = np.zeros(K)
     
     shed_duration = 0.0 # duration of current load shedding event (h)
 
@@ -241,6 +252,10 @@ def sim_operation(mg: Microgrid) -> OperationStats:
         # Record hourly grid interactions into the arrays
         op_st.grid_import_kw[k] = Pgrid_import
         op_st.grid_export_kw[k] = Pgrid_export
+        op_st.Psto_kw[k] = Psto
+        op_st.SoC[k] = Esto / mg.storage.energy_rated if mg.storage.energy_rated > 0 else 0.0
+        op_st.Pspill_kw[k] = Pspill
+        
         op_st.grid_import_energy += Pgrid_import * dt
         op_st.grid_export_energy += Pgrid_export * dt
 
